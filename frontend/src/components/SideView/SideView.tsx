@@ -15,6 +15,8 @@ const C_SELECTED = '#ff7f0e'
 const MARKER_R = 6
 const MIN_SCALE = 0.5
 const MAX_SCALE = 6
+const MIN_Z_VIEW_SCALE = 0.05
+const MAX_Z_VIEW_SCALE = 2
 
 type ViewTransform = {
   scale: number
@@ -45,6 +47,7 @@ export default function SideView() {
   const stageRef = useRef<Konva.Stage | null>(null)
   const panRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 })
   const [view, setView] = useState<ViewTransform>({ scale: 1, x: 0, y: 0 })
+  const [zViewScale, setZViewScale] = useState(0.5)
 
   // Map node index → [s, z] from the profile
   const profile = layout?.unwrapped_profile ?? []
@@ -63,7 +66,8 @@ export default function SideView() {
   // profile readable without affecting stored data.
   const Z_SCALE = 20
   // Smaller value => smaller visible Z range => more apparent distance between strands.
-  const Z_VIEW_SCALE = 0.5
+  // This is now dynamic and changes while scrolling.
+  const Z_VIEW_SCALE = zViewScale
 
   const nodeZScaled = nodeZ.map((z) => z * Z_SCALE)
 
@@ -83,7 +87,7 @@ export default function SideView() {
       yMin: yCenter - yHalfSpan,
       yMax: yCenter + yHalfSpan,
     }
-  }, [plotS.join(','), nodeZScaled.join(','), width, height])
+  }, [plotS.join(','), nodeZScaled.join(','), width, height, Z_VIEW_SCALE])
 
   const handleMouseMove = useCallback(
     (e: KonvaEventObject<MouseEvent>) => {
@@ -124,6 +128,11 @@ export default function SideView() {
       e.evt.preventDefault()
       const pos = e.target.getStage()?.getPointerPosition()
       if (!pos) return
+
+      setZViewScale((prev) => {
+        const next = prev * (e.evt.deltaY > 0 ? 1.1 : 0.9)
+        return Math.min(MAX_Z_VIEW_SCALE, Math.max(MIN_Z_VIEW_SCALE, next))
+      })
 
       setView((prev) => {
         const world = toWorldPointer(pos, prev)
