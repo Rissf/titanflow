@@ -1,0 +1,30 @@
+# Conveyor Layout Editor — Configuration
+# All tunable parameters live here. Do not hardcode these values in source files.
+
+[app]
+# Path to the default CSV dataset, relative to project root
+default_dataset = "data/conveyor_simple.csv"
+host = "127.0.0.1"
+port = 8050
+debug = true
+
+[snapping]
+# Distance threshold in screen pixels at which the cursor snaps to a node or midpoint.
+snap_threshold_px = 20
+# Whether to snap to edge midpoints in addition to endpoints.
+snap_midpoints = false
+
+[views]
+# Carry strand colour (Plotly CSS colour string)
+carry_colour = "#1f77b4"
+# Return strand colour
+return_colour = "#d62728"
+# Selected node highlight colour
+selected_colour = "#ff7f0e"
+# Snap indicator colour
+snap_colour = "#17becf"
+# Marker size (px) for nodes in 2D views
+marker_size = 10
+
+# [views.3d]  — reserved for the 3D view feature (not yet implemented)
+# camera_type = "perspective"   # "perspective" | "orthographic"

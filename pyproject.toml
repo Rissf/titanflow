@@ -1,23 +1,27 @@
 [project]
-name = "loop-graph"
+name = "hack-mining-2026-canvas"
 version = "0.1.0"
-description = "Closed-loop path graph with incidence matrix, edge geometry, and node-link export"
+description = "Starter kit — Drawable Canvas System for Belt Conveyor Layouts"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
+    "dash>=2.17",
+    "plotly>=5.22",
+    "dash-bootstrap-components>=1.5",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.29",
+    "python-multipart>=0.0.9",
 ]
+
+[project.optional-dependencies]
+dxf = ["ezdxf>=0.19"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/loop_graph"]
+packages = ["src/conveyor_graph", "src/dash_app", "src/api"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-
-[dependency-groups]
-dev = [
-    "pytest>=9.0.3",
-]
