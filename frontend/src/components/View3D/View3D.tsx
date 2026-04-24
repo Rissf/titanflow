@@ -1,10 +1,11 @@
 import React, { Suspense, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment } from '@react-three/drei'
+import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment, Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { useConveyorStore } from '../../store/conveyorStore'
 import ConveyorPath from './ConveyorPath'
 import NodeMarker from './NodeMarker'
+import { getTaggedLoopConnectors } from '../pathConnections'
 
 type CameraMode = 'perspective' | 'orthographic'
 
@@ -12,6 +13,7 @@ function SceneContent({ cameraMode }: { cameraMode: CameraMode }) {
   const layout = useConveyorStore((s) => s.layout)
 
   const nodes = layout?.nodes ?? []
+  const connectors = useMemo(() => getTaggedLoopConnectors(nodes), [nodes])
 
   // Compute scene center for camera framing
   const center = useMemo(() => {
@@ -71,6 +73,24 @@ function SceneContent({ cameraMode }: { cameraMode: CameraMode }) {
       {/* Conveyor paths */}
       <ConveyorPath nodes={nodes} strand={0} />
       <ConveyorPath nodes={nodes} strand={1} />
+
+      {/* Tag-driven crossover links to close the carry/return loop visually */}
+      {connectors.map((c, idx) => {
+        const source = nodes.find((n) => n.id === c.sourceId)
+        const target = nodes.find((n) => n.id === c.targetId)
+        if (!source || !target) return null
+        return (
+          <Line
+            key={`connector-${idx}`}
+            points={[
+              new THREE.Vector3(source.x, source.z, -source.y),
+              new THREE.Vector3(target.x, target.z, -target.y),
+            ]}
+            color="#5A5F66"
+            lineWidth={1.5}
+          />
+        )
+      })}
 
       {/* Node markers — view-only, no selection */}
       {nodes.map((n) => (

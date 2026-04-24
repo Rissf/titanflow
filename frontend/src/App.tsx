@@ -8,9 +8,6 @@ import DataTable from './components/DataTable/DataTable'
 import StatsBar from './components/StatsBar/StatsBar'
 import './styles/global.css'
 
-// Voith Inertial Blue logo (light-on-dark, used on the dark header)
-// @ts-ignore — SVG import via Vite
-import voithLogo from '@logo/Voith_Logo_White_rgb.svg'
 
 export default function App() {
   const loadLayout = useConveyorStore((s) => s.loadLayout)
@@ -25,15 +22,6 @@ export default function App() {
     <div className="app-shell">
       {/* Header */}
       <header className="app-header">
-        <img
-          src={voithLogo}
-          alt="Voith"
-          className="app-header__logo"
-          onError={(e) => {
-            ;(e.target as HTMLImageElement).style.display = 'none'
-          }}
-        />
-        <div className="app-header__divider" />
         <span className="app-header__title">Conveyor Layout Editor</span>
         <div style={{ flex: 1 }} />
         <StatsBar />
@@ -44,23 +32,24 @@ export default function App() {
 
       {/* Main workspace */}
       <div className="workspace">
-        {/* Full-width scrollable 2D canvas area */}
-        <div className="canvas-scroll-area">
-          <div className="canvas-stack">
-            <div className="canvas-panel canvas-panel--stacked">
-              <SideView />
-            </div>
-            <div className="canvas-panel canvas-panel--stacked">
-              <TopView />
+        {/* Full-height layout: canvases on left, table on right */}
+        <div className="workspace-main">
+          {/* Left side: stacked canvases (3D, Side, Top) */}
+          <div className="canvas-scroll-area">
+            <div className="canvas-stack">
+              <div className="canvas-panel canvas-panel--stacked">
+                {layout && <View3D />}
+              </div>
+              <div className="canvas-panel canvas-panel--stacked">
+                <SideView />
+              </div>
+              <div className="canvas-panel canvas-panel--stacked">
+                <TopView />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Bottom row: 3D and Data Table side-by-side */}
-        <div className="workspace-bottom-row">
-          <div className="canvas-panel canvas-panel--lower">
-            {layout && <View3D />}
-          </div>
+          {/* Right side: Data table */}
           <div className="table-panel">
             <DataTable />
           </div>

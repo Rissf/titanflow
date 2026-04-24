@@ -16,6 +16,16 @@ param(
   [switch]$FrontendOnly
 )
 
+# Ensure Node.js is on PATH if not already found
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+  $nodePath = "C:\Users\rissf\node-v24.15.0-win-x64"
+  if (Test-Path $nodePath) {
+    $env:PATH = "$nodePath;$env:PATH"
+    # Unblock npm script to avoid security prompt
+    Unblock-File "$nodePath\npm.ps1" -ErrorAction SilentlyContinue
+  }
+}
+
 $root = $PSScriptRoot
 $backendUrl = "http://localhost:8000"
 $frontendUrl = "http://localhost:5173"

@@ -3,7 +3,7 @@
 
 [app]
 # Path to the default CSV dataset, relative to project root
-default_dataset = "data/conveyor_simple.csv"
+default_dataset = "data/path_simple.csv"
 host = "127.0.0.1"
 port = 8050
 debug = true

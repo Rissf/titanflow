@@ -17,13 +17,13 @@ from dash_app.config import CFG
 def load_csv(path: Path | str) -> list[Node]:
     """Parse a CSV file into an ordered list of Node objects.
 
-    Expected columns: id, x, y, z, strand, tags
+    Expected columns: id, x, y, z, group, tags
     Tags are semicolon-separated (e.g. "tail;feed").
     """
     nodes: list[Node] = []
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        required = {"x", "y", "z", "strand"}
+        required = {"x", "y", "z", "group"}
         if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
             raise ValueError(
                 f"CSV is missing required columns. Expected at least: {required}"
@@ -36,7 +36,7 @@ def load_csv(path: Path | str) -> list[Node]:
                     x=float(row["x"]),
                     y=float(row["y"]),
                     z=float(row["z"]),
-                    strand=int(row["strand"]),
+                    strand=int(row["group"]),
                     tags=tags,
                 )
             )
@@ -62,10 +62,14 @@ def parse_csv_bytes(raw_bytes: bytes) -> ConveyorLayout:
 
     text = raw_bytes.decode("utf-8", errors="replace")
     reader = csv.DictReader(io.StringIO(text))
-    required = {"x", "y", "z", "strand"}
-    if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
+    required_base = {"x", "y", "z"}
+    fieldnames = set(reader.fieldnames or [])
+    has_strand = "strand" in fieldnames
+    has_group = "group" in fieldnames
+
+    if reader.fieldnames is None or not required_base.issubset(fieldnames) or not (has_strand or has_group):
         raise ValueError(
-            f"CSV is missing required columns. Expected at least: {required}. "
+            "CSV is missing required columns. Expected x,y,z and either strand or group. "
             f"Got: {list(reader.fieldnames or [])}"
         )
 
@@ -73,12 +77,13 @@ def parse_csv_bytes(raw_bytes: bytes) -> ConveyorLayout:
     for row in reader:
         raw_tags = row.get("tags", "") or ""
         tags = [t.strip() for t in raw_tags.split(";") if t.strip()]
+        strand_value = row.get("strand") if has_strand else row.get("group")
         nodes.append(
             Node(
                 x=float(row["x"]),
                 y=float(row["y"]),
                 z=float(row["z"]),
-                strand=int(row["strand"]),
+                strand=int(strand_value),
                 tags=tags,
             )
         )

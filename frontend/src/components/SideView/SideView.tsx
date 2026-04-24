@@ -6,6 +6,7 @@ import { useConveyorStore } from '../../store/conveyorStore'
 import { buildViewport, dataToCanvas, canvasToData } from '../canvas/viewport'
 import { findSnap } from '../../hooks/useSnapping'
 import { useResizeObserver } from '../../hooks/useResizeObserver'
+import { getTaggedLoopConnectors } from '../pathConnections'
 
 // Colours matching config.toml
 const C_CARRY = '#021B80'
@@ -51,6 +52,7 @@ export default function SideView() {
 
   const carryNodes = nodes.filter((n) => n.strand === 0)
   const returnNodes = nodes.filter((n) => n.strand === 1)
+  const connectors = useMemo(() => getTaggedLoopConnectors(nodes), [nodes])
 
   // Build arrays of (s, z) for each node via profile[node.id]
   const nodeS = nodes.map((n) => profile[n.id]?.[0] ?? 0)
@@ -60,6 +62,9 @@ export default function SideView() {
   // Real conveyors have small Z ranges relative to belt length — this makes the
   // profile readable without affecting stored data.
   const Z_SCALE = 20
+  // Smaller value => smaller visible Z range => more apparent distance between strands.
+  const Z_VIEW_SCALE = 0.5
+
   const nodeZScaled = nodeZ.map((z) => z * Z_SCALE)
 
   // Mirror return-strand S values so both carry and return span the same
@@ -70,7 +75,14 @@ export default function SideView() {
 
   const vp = useMemo(() => {
     if (!width || !height) return null
-    return buildViewport(plotS, nodeZScaled, width, height, 45)
+    const base = buildViewport(plotS, nodeZScaled, width, height, 45)
+    const yCenter = (base.yMin + base.yMax) / 2
+    const yHalfSpan = Math.max(((base.yMax - base.yMin) * Z_VIEW_SCALE) / 2, 1e-6)
+    return {
+      ...base,
+      yMin: yCenter - yHalfSpan,
+      yMax: yCenter + yHalfSpan,
+    }
   }, [plotS.join(','), nodeZScaled.join(','), width, height])
 
   const handleMouseMove = useCallback(
@@ -219,6 +231,33 @@ export default function SideView() {
             {returnPoints.length >= 4 && (
               <Line points={returnPoints} stroke={C_RETURN} strokeWidth={2} dash={[8, 4]} lineCap="round" />
             )}
+
+            {connectors.map((c, idx) => {
+              const source = nodes.find((n) => n.id === c.sourceId)
+              const target = nodes.find((n) => n.id === c.targetId)
+              if (!source || !target) return null
+
+              const [sx, sy] = dataToCanvas(
+                vp,
+                plotS[source.id] ?? 0,
+                nodeZScaled[source.id] ?? source.z * Z_SCALE,
+              )
+              const [tx, ty] = dataToCanvas(
+                vp,
+                plotS[target.id] ?? 0,
+                nodeZScaled[target.id] ?? target.z * Z_SCALE,
+              )
+
+              return (
+                <Line
+                  key={`connector-${idx}`}
+                  points={[sx, sy, tx, ty]}
+                  stroke="#5A5F66"
+                  strokeWidth={1.5}
+                  lineCap="round"
+                />
+              )
+            })}
 
             {/* Node markers */}
             {nodes.map((n) => {

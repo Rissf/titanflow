@@ -16,10 +16,7 @@ export default defineConfig({
   // Serve Design_Template assets under /design-assets in dev
   publicDir: resolve(__dirname, '../frontend/public'),
   resolve: {
-    alias: {
-      '@fonts': resolve(__dirname, '../Design_Template/Assets/Voith_BrandFont_1.0/WEB (WOFF)'),
-      '@logo': resolve(__dirname, '../Design_Template/Assets/Voith_Logo/digital/SVG'),
-    },
+    alias: {},
   },
   build: {
     outDir: resolve(__dirname, 'dist'),

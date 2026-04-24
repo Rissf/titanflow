@@ -5,6 +5,7 @@ import { useConveyorStore } from '../../store/conveyorStore'
 import { buildViewport, dataToCanvas, canvasToData } from '../canvas/viewport'
 import { findSnap } from '../../hooks/useSnapping'
 import { useResizeObserver } from '../../hooks/useResizeObserver'
+import { getTaggedLoopConnectors } from '../pathConnections'
 
 const C_CARRY = '#021B80'
 const C_RETURN = '#d62728'
@@ -47,6 +48,7 @@ export default function TopView() {
 
   const carryNodes = nodes.filter((n) => n.strand === 0)
   const returnNodes = nodes.filter((n) => n.strand === 1)
+  const connectors = useMemo(() => getTaggedLoopConnectors(nodes), [nodes])
 
   const vp = useMemo(() => {
     if (!width || !height) return null
@@ -187,6 +189,23 @@ export default function TopView() {
             {returnPoints.length >= 4 && (
               <Line points={returnPoints} stroke={C_RETURN} strokeWidth={2} dash={[8, 4]} lineCap="round" />
             )}
+
+            {connectors.map((c, idx) => {
+              const source = nodes.find((n) => n.id === c.sourceId)
+              const target = nodes.find((n) => n.id === c.targetId)
+              if (!source || !target) return null
+              const [sx, sy] = dataToCanvas(vp, source.x, source.y)
+              const [tx, ty] = dataToCanvas(vp, target.x, target.y)
+              return (
+                <Line
+                  key={`connector-${idx}`}
+                  points={[sx, sy, tx, ty]}
+                  stroke="#5A5F66"
+                  strokeWidth={1.5}
+                  lineCap="round"
+                />
+              )
+            })}
 
             {nodes.map((n) => {
               const [cx, cy] = dataToCanvas(vp, n.x, n.y)
